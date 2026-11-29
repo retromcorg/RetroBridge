@@ -30,6 +30,15 @@ public class RetroBridge extends JavaPlugin {
         log = this.getServer().getLogger();
         pdf = this.getDescription();
         pluginName = pdf.getName();
+
+        // Refuse to start on the wrong Poseidon line. PoseidonLine is supplied by the variant module.
+        String mismatch = PoseidonLine.mismatchReason();
+        if (mismatch != null) {
+            log.severe("[" + pluginName + "] Not starting: " + mismatch);
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+
         log.info("[" + pluginName + "] Is Loading, Version: " + pdf.getVersion());
 
         // Load configuration

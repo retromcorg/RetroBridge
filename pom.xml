@@ -5,17 +5,30 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>org.retromc</groupId>
-    <artifactId>RetroBridge</artifactId>
-    <version>1.1.2</version>
+    <artifactId>RetroBridge-parent</artifactId>
+    <version>1.2.0</version>
+    <packaging>pom</packaging>
+    <name>RetroBridge</name>
     <description>Compatibility bridge layer for economy, permissions, auth and whois plugins.</description>
 
+    <!--
+        Shared sources live in common/src/main and are compiled into each variant module.
+        common is a plain source directory, not a module.
+    -->
+    <modules>
+        <!-- Project Poseidon 1.x: Java 8. -->
+        <module>poseidon-v1</module>
+        <!-- Project Poseidon 2.x: Java 25 -->
+        <module>poseidon-v2</module>
+    </modules>
+
     <properties>
-        <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.deploy.skip>true</maven.deploy.skip>
+        <retrobridge.common.dir>${project.basedir}/../common/src/main</retrobridge.common.dir>
     </properties>
 
     <repositories>
-        <!-- Repository for resolving release dependencies -->
         <repository>
             <id>johnymuffin-nexus-releases</id>
             <url>https://repository.johnymuffin.com/repository/maven-public/</url>
@@ -26,7 +39,6 @@
                 <enabled>false</enabled>
             </snapshots>
         </repository>
-        <!-- Repository for resolving snapshot dependencies -->
         <repository>
             <id>johnymuffin-nexus-snapshots</id>
             <url>https://repository.johnymuffin.com/repository/maven-snapshots/</url>
@@ -54,91 +66,45 @@
     <build>
         <resources>
             <resource>
-                <directory>src/main/resources</directory>
+                <directory>${retrobridge.common.dir}/resources</directory>
                 <filtering>true</filtering>
             </resource>
         </resources>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.13.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>build-helper-maven-plugin</artifactId>
+                    <version>3.6.0</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
         <plugins>
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.13.0</version>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <inherited>true</inherited>
+                <executions>
+                    <execution>
+                        <id>add-common-sources</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>${retrobridge.common.dir}/java</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>
-
-
-    <dependencies>
-
-        <dependency>
-            <groupId>com.legacyminecraft</groupId>
-            <artifactId>poseidon-api</artifactId>
-            <version>2.0.0</version>
-            <scope>provided</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>me.zavdav</groupId>
-            <artifactId>zcore</artifactId>
-            <version>0.23.1</version>
-            <scope>provided</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>com.earth2me</groupId>
-            <artifactId>essentials</artifactId>
-            <version>2.6.8</version>
-            <scope>provided</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>com.johnymuffin.beta</groupId>
-            <artifactId>fundamentals</artifactId>
-            <version>1.0.7</version>
-            <scope>provided</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>uk.org.whoami</groupId>
-            <artifactId>authme</artifactId>
-            <version>3.4-RMC</version>
-            <scope>provided</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>com.cypherx</groupId>
-            <artifactId>xauth</artifactId>
-            <version>1.2.5</version>
-            <scope>provided</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>com.oldschoolminecraft</groupId>
-            <artifactId>osas</artifactId>
-            <version>0</version>
-            <scope>provided</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>org.retromc</groupId>
-            <artifactId>GeoIPTools</artifactId>
-            <version>1.0.0</version>
-            <scope>provided</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>com.johnymuffin.jperms</groupId>
-            <artifactId>beta</artifactId>
-            <version>1.0.1</version>
-            <scope>provided</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>ru.tehkode.permissions</groupId>
-            <artifactId>bukkit</artifactId>
-            <version>1.13</version>
-            <scope>provided</scope>
-        </dependency>
-    </dependencies>
 
 </project>

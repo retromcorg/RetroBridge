@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.retromc</groupId>
+        <artifactId>RetroBridge-parent</artifactId>
+        <version>1.2.0</version>
+    </parent>
+
+    <artifactId>RetroBridge-V1</artifactId>
+    <name>RetroBridge</name>
+    <description>Compatibility bridge layer for economy, permissions, auth and whois plugins (Project Poseidon V1).</description>
+
+    <build>
+        <finalName>RetroBridge-Poseidon-V1-${project.version}</finalName>
+    </build>
+
+    <properties>
+        <maven.compiler.release>8</maven.compiler.release>
+        <maven.deploy.skip>false</maven.deploy.skip>
+    </properties>
+
+    <dependencies>
+
+        <dependency>
+            <groupId>com.legacyminecraft.poseidon</groupId>
+            <artifactId>poseidon-craftbukkit</artifactId>
+            <version>1.1.12-260725-0600-6a7facd</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>me.zavdav</groupId>
+            <artifactId>zcore</artifactId>
+            <version>0.23.1</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>com.earth2me</groupId>
+            <artifactId>essentials</artifactId>
+            <version>2.6.8</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>com.johnymuffin.beta</groupId>
+            <artifactId>fundamentals</artifactId>
+            <version>1.0.7</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>uk.org.whoami</groupId>
+            <artifactId>authme</artifactId>
+            <version>3.4-RMC</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>com.cypherx</groupId>
+            <artifactId>xauth</artifactId>
+            <version>1.2.5</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>com.oldschoolminecraft</groupId>
+            <artifactId>osas</artifactId>
+            <version>0</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.retromc</groupId>
+            <artifactId>GeoIPTools</artifactId>
+            <version>1.0.0</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>com.johnymuffin.jperms</groupId>
+            <artifactId>beta</artifactId>
+            <version>1.0.1</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>ru.tehkode.permissions</groupId>
+            <artifactId>bukkit</artifactId>
+            <version>1.13</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+</project>

@@ -5,6 +5,34 @@ Another plugin can integrate with RetroBridge in two main ways:
 - consume the active bridge selected by RetroBridge
 - register a provider at runtime
 
+## Dependency
+
+Compile against the variant that matches the Poseidon line your plugin targets. Both are published to `https://repository.legacyminecraft.com/repository/maven-releases/` and use the same packages and API.
+
+Poseidon V1:
+
+```xml
+<dependency>
+    <groupId>org.retromc</groupId>
+    <artifactId>RetroBridge-V1</artifactId>
+    <version>1.2.0</version>
+    <scope>provided</scope>
+</dependency>
+```
+
+Poseidon V2:
+
+```xml
+<dependency>
+    <groupId>org.retromc</groupId>
+    <artifactId>RetroBridge</artifactId>
+    <version>1.2.0</version>
+    <scope>provided</scope>
+</dependency>
+```
+
+Both variants register as `RetroBridge` in `plugin.yml`, so `depend: [RetroBridge]` works either way.
+
 ## Consuming an Active Bridge
 
 RetroBridge ships an accessor, `org.retromc.retrobridge.api.RetroBridgeAccess`, that wraps the plugin lookup and null checks. Depending on how your plugin depends on RetroBridge, you either use that class directly or bundle your own copy. See [Choosing an Accessor](#choosing-an-accessor).
@@ -187,6 +215,8 @@ The same pattern applies to the other modules:
 
 When a real auth provider is active, RetroBridge checks online players every 5 ticks and fires `PlayerAuthenticatedEvent` when a player transitions to authenticated.
 
+Poseidon V2:
+
 ```java
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -202,7 +232,24 @@ public class AuthListener implements Listener {
 }
 ```
 
-Register it the normal way, from `onEnable()`:
+Poseidon V1 differs in two ways. `@EventHandler` takes its priority from `Event.Priority`, and the listener has to implement `PoseidonCustomListener`.
+
+```java
+import com.legacyminecraft.poseidon.event.PoseidonCustomListener;
+import org.bukkit.event.Event;
+import org.bukkit.event.EventHandler;
+import org.retromc.retrobridge.api.event.PlayerAuthenticatedEvent;
+
+public class AuthListener implements PoseidonCustomListener {
+    @EventHandler(priority = Event.Priority.Normal)
+    public void onPlayerAuthenticated(PlayerAuthenticatedEvent event) {
+        String playerName = event.getPlayer().getName();
+        String providerName = event.getProviderName();
+    }
+}
+```
+
+On either line, register it the normal way from `onEnable()`:
 
 ```java
 getServer().getPluginManager().registerEvents(new AuthListener(), this);
@@ -210,12 +257,14 @@ getServer().getPluginManager().registerEvents(new AuthListener(), this);
 
 The event is fired on the main thread, and is not fired for the dummy auth fallback.
 
-> **Changed in 1.1.1.** `PlayerAuthenticatedEvent` now declares its own `HandlerList`. Before 1.1.1 it
-> used the legacy custom-event constructor, so `registerEvents` rejected any listener for it with
-> `IllegalPluginAccessException: Unable to find handler list for event ...` — the example above could
-> not actually be registered on a Poseidon V2 server. If you worked around that with a
-> `CustomEventListener` and `registerEvent(Event.Type.CUSTOM_EVENT, ...)`, drop the workaround and use
-> `@EventHandler`; the legacy route no longer receives this event.
+> **Changed in 1.1.1 (V2).** On Poseidon V2, `PlayerAuthenticatedEvent` declares its own `HandlerList`.
+> Before 1.1.1 it used the legacy custom-event constructor, so `registerEvents` rejected any listener for it
+> with `IllegalPluginAccessException: Unable to find handler list for event ...`. If you worked around that
+> with a `CustomEventListener` and `registerEvent(Event.Type.CUSTOM_EVENT, ...)`, drop the workaround and use
+> `@EventHandler`; on V2 the legacy route no longer receives this event.
+>
+> The V1 variant (`RetroBridge-V1`, 1.2.0 and later) keeps the legacy named custom event, because Poseidon V1
+> has no `HandlerList`. `@EventHandler` methods on a `PoseidonCustomListener` receive it there as shown above.
 
 ## Registering a Provider at Runtime
 

@@ -21,6 +21,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  JAVA_VERSION: "25"
+  MAVEN_CLI_OPTS: "-B -ntp"
+
 jobs:
   build:
     name: Build
@@ -31,50 +35,68 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 25
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "25"
+          java-version: ${{ env.JAVA_VERSION }}
           cache: maven
 
+      # Both variants inherit their version from the parent pom.
       - name: Read Maven project version
         id: version
         run: |
-          VERSION=$(mvn -B -q -DforceStdout help:evaluate -Dexpression=project.version)
+          VERSION=$(mvn $MAVEN_CLI_OPTS -q -N -DforceStdout help:evaluate -Dexpression=project.version | tail -n 1)
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "Building version: $VERSION"
 
       - name: Build
-        run: mvn -B clean install
+        run: mvn $MAVEN_CLI_OPTS clean install
 
-      - name: Upload artifact
+      - name: Upload Poseidon V1 jar
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ github.event.repository.name }}-artifact
-          path: |
-            target/*.jar
-            !target/original-*.jar
+          name: ${{ github.event.repository.name }}-poseidon-v1
+          if-no-files-found: error
+          path: poseidon-v1/target/RetroBridge-Poseidon-V1-*.jar
+
+      - name: Upload Poseidon V2 jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.event.repository.name }}-poseidon-v2
+          if-no-files-found: error
+          path: poseidon-v2/target/RetroBridge-Poseidon-V2-*.jar
 
   release:
-    name: GitHub Release
+    name: GitHub Release (${{ matrix.line }})
     needs: build
-    # Same gate as before: branch pushes only, and never for a -SNAPSHOT version.
+    # Branch pushes only, and never for a -SNAPSHOT version.
     if: github.event_name == 'push' && !endsWith(needs.build.outputs.version, '-SNAPSHOT')
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    strategy:
+      matrix:
+        include:
+          - line: Poseidon V1
+            artifact: poseidon-v1
+            tag_prefix: v1
+          - line: Poseidon V2
+            artifact: poseidon-v2
+            tag_prefix: v2
     steps:
       - name: Download artifact
         uses: actions/download-artifact@v4
         with:
-          name: ${{ github.event.repository.name }}-artifact
+          name: ${{ github.event.repository.name }}-${{ matrix.artifact }}
           path: artifact
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ needs.build.outputs.version }}
+          tag_name: ${{ matrix.tag_prefix }}-${{ needs.build.outputs.version }}
+          name: ${{ matrix.line }} ${{ needs.build.outputs.version }}
+          fail_on_unmatched_files: true
           files: artifact/*.jar
 
   deploy:
@@ -88,19 +110,19 @@ jobs:
 
       # server-id must match the <id> in the pom's <distributionManagement>, or
       # `mvn deploy` skips the credentials and fails with a 401.
-      # The pom's distributionManagement id is johnymuffin-nexus.
-      - name: Set up JDK 25
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "25"
+          java-version: ${{ env.JAVA_VERSION }}
           cache: maven
           server-id: legacyminecraft-nexus
           server-username: MAVEN_USERNAME
           server-password: MAVEN_PASSWORD
 
+      # Deploys RetroBridge-V1 and RetroBridge. The parent pom sets maven.deploy.skip.
       - name: Build & Deploy to Nexus
-        run: mvn -B -DskipTests clean deploy
+        run: mvn $MAVEN_CLI_OPTS -DskipTests clean deploy
         env:
           MAVEN_USERNAME: ${{ secrets.NEXUS_USERNAME }}
           MAVEN_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}

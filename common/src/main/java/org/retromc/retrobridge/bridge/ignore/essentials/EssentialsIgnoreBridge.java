@@ -3,7 +3,6 @@ package org.retromc.retrobridge.bridge.ignore.essentials;
 import com.earth2me.essentials.Essentials;
 import com.earth2me.essentials.User;
 import org.bukkit.Bukkit;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.retromc.retrobridge.bridge.ignore.IgnoreBridge;
@@ -19,8 +18,9 @@ public class EssentialsIgnoreBridge implements IgnoreBridge {
         }
 
         User user = getEssentialsUser(playerUuid);
-        OfflinePlayer target = Bukkit.getOfflinePlayer(targetUuid);
-        return user != null && target != null && target.getName() != null && user.isIgnoredPlayer(target.getName());
+        // PlayerLookup instead of Bukkit.getOfflinePlayer(UUID), which Poseidon V1 does not have.
+        String targetName = PlayerLookup.getPlayerName(targetUuid);
+        return user != null && targetName != null && user.isIgnoredPlayer(targetName);
     }
 
     private User getEssentialsUser(UUID playerUuid) {
