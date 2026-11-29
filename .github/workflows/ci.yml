@@ -68,36 +68,36 @@ jobs:
           path: poseidon-v2/target/RetroBridge-Poseidon-V2-*.jar
 
   release:
-    name: GitHub Release (${{ matrix.line }})
+    name: GitHub Release
     needs: build
     # Branch pushes only, and never for a -SNAPSHOT version.
     if: github.event_name == 'push' && !endsWith(needs.build.outputs.version, '-SNAPSHOT')
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    strategy:
-      matrix:
-        include:
-          - line: Poseidon V1
-            artifact: poseidon-v1
-            tag_prefix: v1
-          - line: Poseidon V2
-            artifact: poseidon-v2
-            tag_prefix: v2
     steps:
-      - name: Download artifact
+      # One release per version, carrying both variant jars. The file names say which Poseidon line each is for.
+      - name: Download Poseidon V1 jar
         uses: actions/download-artifact@v4
         with:
-          name: ${{ github.event.repository.name }}-${{ matrix.artifact }}
+          name: ${{ github.event.repository.name }}-poseidon-v1
+          path: artifact
+
+      - name: Download Poseidon V2 jar
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ github.event.repository.name }}-poseidon-v2
           path: artifact
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ matrix.tag_prefix }}-${{ needs.build.outputs.version }}
-          name: ${{ matrix.line }} ${{ needs.build.outputs.version }}
+          tag_name: ${{ needs.build.outputs.version }}
+          name: ${{ needs.build.outputs.version }}
           fail_on_unmatched_files: true
-          files: artifact/*.jar
+          files: |
+            artifact/RetroBridge-Poseidon-V1-*.jar
+            artifact/RetroBridge-Poseidon-V2-*.jar
 
   deploy:
     name: Deploy to Nexus
